@@ -1,5 +1,6 @@
 from customer import Customer
 from account import SavingsAccount, CurrentAccount
+from loan import Loan
 from exceptions import BankError
 
 
@@ -8,6 +9,7 @@ class Bank:
         self.name = name
         self.customers = {}
         self.accounts = {}
+        self.loans = []
 
     def add_customer(self, name: str, national_id: str) -> Customer:
         customer = Customer(name, national_id)
@@ -33,3 +35,16 @@ class Bank:
         dst = self.find_account(to_number)
         src.withdraw(amount)
         dst.deposit(amount)
+
+    def find_customer(self, national_id: str) -> Customer:
+        customer = self.customers.get(national_id)
+        if customer is None:
+            raise BankError(f"Customer {national_id} not found")
+        return customer
+
+    def give_loan(self, customer: Customer, amount: float, annual_rate: float, months: int) -> Loan:
+        loan = Loan(amount, annual_rate, months)
+        self.loans.append(loan)
+        if customer.accounts:
+            customer.accounts[0].deposit(amount)
+        return loan
